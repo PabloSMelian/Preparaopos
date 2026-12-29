@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpoQuest TAI (C1) — Juego Incremental · Técnicos Auxiliares de Informática AGE</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <div class="brand-logo" aria-hidden="true">💻</div>
+        <div>
+          <h1 class="brand-title">OpoQuest <span class="badge-c1">TAI · C1</span></h1>
+          <div class="brand-subtitle">
+            <span id="hud-rank-badge">🌱</span>
+            <span id="hud-rank-title">Aspirante TAI</span>
+            · Nv. <strong id="hud-level">1</strong>
+            · Vuelta <strong id="hud-vuelta">1</strong>
+          </div>
+          <div class="xp-bar-wrap" title="Experiencia para el siguiente nivel">
+            <div class="xp-bar-fill" id="hud-xp-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill stat-pm" title="Puntos de Mérito (sirven para desbloquear nuevos temas y mejoras)">
+          <span class="stat-icon">🪙</span>
+          <div>
+            <div class="stat-value"><span id="hud-pm">0</span> <small>PM</small></div>
+            <div class="stat-sub" id="hud-pm-rate">+0 PM/s</div>
+          </div>
+        </div>
+
+        <div class="stat-pill stat-streak" title="Racha de aciertos consecutivos y multiplicador">
+          <span class="stat-icon">🔥</span>
+          <div>
+            <div class="stat-value"><span id="hud-streak">0</span> <small id="hud-combo">x1.0</small></div>
+            <div class="stat-sub" id="hud-shields">Escudos ☕: 0/0</div>
+          </div>
+        </div>
+
+        <div class="stat-pill stat-temas" title="Temas desbloqueados del temario oficial TAI (34 temas)">
+          <span class="stat-icon">📚</span>
+          <div>
+            <div class="stat-value"><span id="hud-unlocked">1</span> / 34</div>
+            <div class="stat-sub">Dominio: <span id="hud-mastery">0%</span></div>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="btn-theme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">🌙</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-view="play" role="tab">
+        <span>🎮</span> Estudio Incremental
+      </button>
+      <button class="nav-tab" data-view="study" role="tab">
+        <span>📖</span> Apuntes Completos
+      </button>
+      <button class="nav-tab" data-view="map" role="tab">
+        <span>🗺️</span> Temario (34)
+        <span class="nav-dot hidden" id="nav-unlock-dot" title="¡Puedes desbloquear un nuevo tema!"></span>
+      </button>
+      <button class="nav-tab" data-view="shop" role="tab">
+        <span>🛒</span> Mejoras y Logros
+        <span class="nav-dot hidden" id="nav-shop-dot" title="Mejora disponible"></span>
+      </button>
+      <button class="nav-tab" data-view="simulacro" role="tab">
+        <span>⏱️</span> Simulacro TAI
+      </button>
+      <button class="nav-tab" data-view="oficiales" role="tab">
+        <span>🏛️</span> Oficiales INAP
+      </button>
+      <button class="nav-tab" data-view="manage" role="tab">
+        <span>⚙️</span> Banco y Progreso
+      </button>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+
+      <!-- VIEW 1: PLAY / INCREMENTAL STUDY -->
+      <section id="view-play" class="view active">
+        <div id="next-unlock-banner" class="unlock-banner"></div>
+
+        <div class="mode-bar">
+          <div class="mode-pills">
+            <button class="mode-pill active" data-mode="incremental">⚡ Mezcla Incremental</button>
+            <button class="mode-pill" data-mode="bloque1">⚖️ B.I Leyes</button>
+            <button class="mode-pill" data-mode="bloque2">🖥️ B.II Tech</button>
+            <button class="mode-pill" data-mode="bloque3">💻 B.III Desarrollo</button>
+            <button class="mode-pill" data-mode="bloque4">🌐 B.IV Sistemas</button>
+            <button class="mode-pill" data-mode="oficiales">🏛️ Oficiales INAP</button>
+            <button class="mode-pill" data-mode="errors">🔁 Fallos (<span id="error-count">0</span>)</button>
+          </div>
+          <div class="mode-topic-select">
+            <label for="select-study-tema" class="sr-only">Elegir tema</label>
+            <select id="select-study-tema">
+              <option value="">🎯 Practicar un tema concreto...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="question-container" class="question-card"></div>
+      </section>
+
+      <!-- VIEW 1B: APUNTES COMPLETOS -->
+      <section id="view-study" class="view">
+        <div class="study-layout">
+          <aside class="study-sidebar card-panel">
+            <div class="study-sidebar-head">
+              <h3>📚 Temario TAI (34)</h3>
+              <input type="search" id="study-nav-search" placeholder="🔎 Filtrar tema o tecnología..." />
+            </div>
+            <div id="study-topic-list" class="study-topic-list"></div>
+          </aside>
+          <article id="study-reader" class="study-reader card-panel"></article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MAPA DEL TEMARIO (34 TEMAS) -->
+      <section id="view-map" class="view">
+        <div class="section-header">
+          <div>
+            <h2>Mapa del Temario Oficial TAI — Subgrupo C1 (BOE-A-2026-24839)</h2>
+            <p class="muted">34 temas en 4 bloques · B.I Leyes/Admón. Electrónica (9) · B.II Tecnología Básica (6) · B.III Desarrollo (9) · B.IV Sistemas y Redes (10)</p>
+          </div>
+          <div class="map-controls">
+            <input type="search" id="map-search" placeholder="🔎 Buscar tema (ej. ENS, SQL, Docker, IPv6)..." />
+            <div class="filter-group">
+              <button class="chip active" data-map-filter="all">Todos (34)</button>
+              <button class="chip" data-map-filter="1">B.I (9)</button>
+              <button class="chip" data-map-filter="2">B.II (6)</button>
+              <button class="chip" data-map-filter="3">B.III (9)</button>
+              <button class="chip" data-map-filter="4">B.IV (10)</button>
+            </div>
+            <label class="toggle-label" title="Permite estudiar cualquier tema sin esperar a desbloquearlo en orden">
+              <input type="checkbox" id="toggle-free-mode" />
+              <span>Modo Libre</span>
+            </label>
+          </div>
+        </div>
+
+        <details class="roadmap-details" id="roadmap-details">
+          <summary>📅 Plan Estratégico de 16 Semanas (Ruta Ingeniero Informático → Plaza TAI)</summary>
+          <div id="roadmap-grid" class="roadmap-grid"></div>
+        </details>
+
+        <div id="temas-grid" class="temas-grid"></div>
+      </section>
+
+      <!-- VIEW 3: MEJORAS Y LOGROS -->
+      <section id="view-shop" class="view">
+        <div class="shop-layout">
+          <div>
+            <div class="section-header">
+              <div>
+                <h2>Mejoras del Opositor TAI</h2>
+                <p class="muted">Invierte Puntos de Mérito (PM) para acelerar tu progreso, activar generación pasiva y proteger tu racha.</p>
+              </div>
+            </div>
+            <div id="upgrades-grid" class="upgrades-grid"></div>
+            <div id="prestige-card" class="prestige-card"></div>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <div>
+                <h2>Logros y Medallas</h2>
+                <p class="muted">Cada logro desbloqueado otorga <strong>+60 PM</strong> de bonificación.</p>
+              </div>
+            </div>
+            <div id="achievements-grid" class="achievements-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SIMULACRO OFICIAL TAI (INAP) -->
+      <section id="view-simulacro" class="view">
+        <div id="simulacro-setup" class="card-panel">
+          <h2>⏱️ Simulacro Oficial TAI — INAP (C1 · Código 1188)</h2>
+          <p class="muted">
+            Examen único 100% tipo test con corrección oficial: <strong>+1 punto</strong> por acierto, <strong>-1/3 (-0,33)</strong> por fallo y <strong>0 puntos</strong> en blanco. Incluye entrenamiento específico para el <strong>Supuesto Práctico Opción A (Desarrollo: B.II + B.III)</strong> o <strong>Opción B (Sistemas/Redes: B.II + B.IV)</strong>.
+          </p>
+          <div class="sim-form-grid">
+            <div class="form-field">
+              <label for="sim-preset">Modalidad de Simulacro TAI</label>
+              <select id="sim-preset">
+                <option value="express_20">⚡ Test Rápido General (20 preguntas · 24 min)</option>
+                <option value="general_40" selected>📘 Test General Medio (40 preguntas · 48 min)</option>
+                <option value="oficial_80">🏛️ 1ª Parte Oficial TAI (80 preguntas · 90 min)</option>
+                <option value="supuesto_real_a">💻 Supuesto Práctico REAL — Opción A: SUBV-AGE (Enunciado + 20 preg. · 30 min)</option>
+                <option value="supuesto_real_b">🌐 Supuesto Práctico REAL — Opción B: CPD-AGE (Enunciado + 20 preg. · 30 min)</option>
+                <option value="completo_real_a">🏆 Simulacro COMPLETO Oficial TAI + Supuesto Real A (80 + 20 = 100 preg. · 120 min)</option>
+                <option value="completo_real_b">🏆 Simulacro COMPLETO Oficial TAI + Supuesto Real B (80 + 20 = 100 preg. · 120 min)</option>
+                <option value="supuesto_a">🔀 Mix Aleatorio Bloques II+III Desarrollo (20 preg. · 30 min)</option>
+                <option value="supuesto_b">🔀 Mix Aleatorio Bloques II+IV Sistemas/Redes (20 preg. · 30 min)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="sim-scope">Alcance de temas</label>
+              <select id="sim-scope">
+                <option value="all" selected>Todo el temario TAI aplicable a la modalidad</option>
+                <option value="unlocked">Solo mis temas desbloqueados</option>
+              </select>
+            </div>
+          </div>
+          <div class="sim-stats-strip" id="sim-history-strip"></div>
+          <button class="btn btn-primary btn-lg" id="btn-start-sim">🚀 Comenzar Simulacro TAI</button>
+        </div>
+
+        <div id="simulacro-active" class="hidden"></div>
+        <div id="simulacro-results" class="hidden"></div>
+      </section>
+
+      <!-- VIEW 4B: EXÁMENES OFICIALES INAP (2022, 2024, 2025) -->
+      <section id="view-oficiales" class="view">
+        <div class="section-header">
+          <div>
+            <h2>🏛️ Exámenes Oficiales INAP — TAI Ingreso Libre (2022 · 2024 · 2025)</h2>
+            <p class="muted">
+              Cuestionarios reales del Tribunal Calificador corregidos con las <strong>Plantillas Definitivas oficiales de sede.inap.gob.es</strong>. Las preguntas anuladas por el Tribunal se sustituyen automáticamente por las de reserva oficiales.
+            </p>
+          </div>
+          <div>
+            <button class="btn btn-primary" id="btn-play-oficiales-mix">⚡ Practicar 1ª Parte Oficial en Modo Juego</button>
+          </div>
+        </div>
+        <div class="sim-stats-strip" id="oficiales-summary-strip"></div>
+        <div id="oficiales-grid" class="oficiales-grid"></div>
+      </section>
+
+      <!-- VIEW 5: BANCO PROPIO Y PROGRESO -->
+      <section id="view-manage" class="view">
+        <div class="manage-grid">
+          <div class="card-panel">
+            <h2>📊 Estadísticas de Preparación TAI</h2>
+            <div id="stats-dashboard" class="stats-dashboard"></div>
+
+            <hr class="divider" />
+            <h3>💾 Copia de Seguridad y Progreso</h3>
+            <p class="muted">Guardado automático en localStorage (independiente de la versión C2). Exporta/importa tu JSON en cualquier momento.</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="btn-export">⬇️ Exportar JSON</button>
+              <label class="btn btn-secondary file-btn">
+                ⬆️ Importar JSON
+                <input type="file" id="input-import" accept=".json" hidden />
+              </label>
+              <button class="btn btn-danger" id="btn-reset">🗑️ Reiniciar partida</button>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h2>➕ Añadir Pregunta Oficial o Propia</h2>
+            <p class="muted">Añade preguntas de exámenes anteriores del INAP o tus propios apuntes a cualquiera de los 34 temas TAI.</p>
+            <form id="custom-q-form" class="custom-q-form">
+              <div class="form-field">
+                <label for="cq-tema">Tema TAI (1–34)</label>
+                <select id="cq-tema" required></select>
+              </div>
+              <div class="form-field">
+                <label for="cq-pregunta">Enunciado de la pregunta</label>
+                <textarea id="cq-pregunta" rows="2" placeholder="Ej: En el ENS (RD 311/2022)..." required></textarea>
+              </div>
+              <div class="options-inputs">
+                <div class="form-field"><label for="cq-opt0">Opción A</label><input type="text" id="cq-opt0" required /></div>
+                <div class="form-field"><label for="cq-opt1">Opción B</label><input type="text" id="cq-opt1" required /></div>
+                <div class="form-field"><label for="cq-opt2">Opción C</label><input type="text" id="cq-opt2" required /></div>
+                <div class="form-field"><label for="cq-opt3">Opción D</label><input type="text" id="cq-opt3" required /></div>
+              </div>
+              <div class="sim-form-grid">
+                <div class="form-field">
+                  <label for="cq-correcta">Respuesta correcta</label>
+                  <select id="cq-correcta">
+                    <option value="0">Opción A</option>
+                    <option value="1">Opción B</option>
+                    <option value="2">Opción C</option>
+                    <option value="3">Opción D</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="cq-ref">Referencia / Convocatoria</label>
+                  <input type="text" id="cq-ref" placeholder="Ej: Examen TAI 2024 / RFC 9110" />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="cq-exp">Explicación de la respuesta</label>
+                <textarea id="cq-exp" rows="2" placeholder="Explica brevemente por qué es correcta..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar pregunta en OpoQuest TAI</button>
+            </form>
+
+            <hr class="divider" />
+            <h3>📝 Mis Preguntas Personalizadas (<span id="custom-q-count">0</span>)</h3>
+            <div id="custom-q-list" class="custom-q-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Study Guide Quick Modal -->
+  <div id="study-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="modal-tema-kicker">BLOQUE I · TEMA 1</span>
+          <h2 id="modal-tema-title">Título del Tema</h2>
+        </div>
+        <button class="icon-btn" id="btn-close-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-tema-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-success" id="btn-mark-read">✅ Marcar como estudiado (+45 PM)</button>
+        <button class="btn btn-primary" id="btn-practice-from-modal">🎯 Practicar este tema</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts loaded sequentially for direct file:// execution -->
+  <script src="data/tai_b1.js"></script>
+  <script src="data/tai_b2.js"></script>
+  <script src="data/tai_b3.js"></script>
+  <script src="data/tai_b4.js"></script>
+  <script src="data/tai_ext_b1_b2.js"></script>
+  <script src="data/tai_ext_b3.js"></script>
+  <script src="data/tai_ext_b4.js"></script>
+  <script src="data/tai_supuestos.js"></script>
+  <script src="data/oficial_tai_2025.js"></script>
+  <script src="data/oficial_tai_2024.js"></script>
+  <script src="data/oficial_tai_2022.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
